@@ -191,3 +191,9 @@ variable "powertools_service_name" {
   type        = string
   default     = "deltalake-monitor"
 }
+
+variable "scheduler_kms_key_arn" {
+  description = "ARN of the customer-managed KMS key used to encrypt EventBridge Scheduler data. Null keeps the AWS-managed key."
+  type        = string
+  default     = null
+}
