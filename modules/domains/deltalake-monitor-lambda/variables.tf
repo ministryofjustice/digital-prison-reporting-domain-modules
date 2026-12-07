@@ -153,6 +153,9 @@ variable "domain_schedules" {
     target_size_bytes   = number
     enabled             = optional(bool, true)
     timezone            = optional(string, "UTC")
+    alert_thresholds = optional(object({
+      max_compaction_debt = optional(number)
+    }), {})
   }))
   default = {}
 
@@ -165,4 +168,26 @@ variable "domain_schedules" {
     condition     = alltrue([for d in values(var.domain_schedules) : d.target_size_bytes > 0])
     error_message = "target_size_bytes must be a positive number for every domain."
   }
+}
+
+variable "default_alert_thresholds" {
+  description = "Default CloudWatch alarm thresholds for Delta Lake monitor metrics. A domain's alert_thresholds value overrides the matching key. A null max_compaction_debt creates no MaxCompactionDebt alarms."
+  type = object({
+    max_compaction_debt = optional(number)
+  })
+  default = {
+    max_compaction_debt = null
+  }
+}
+
+variable "slack_alerts_sns_topic_arn" {
+  description = "ARN of an existing SNS topic for Delta Lake monitor alarm and recovery notifications. Null leaves alarm and OK actions empty."
+  type        = string
+  default     = null
+}
+
+variable "powertools_service_name" {
+  description = "POWERTOOLS_SERVICE_NAME on the Lambda. Must match the service dimension published with MaxCompactionDebt."
+  type        = string
+  default     = "deltalake-monitor"
 }
